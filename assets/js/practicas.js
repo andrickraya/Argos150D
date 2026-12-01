@@ -18,6 +18,7 @@ const PRACTICAS = [
       'Primer contacto con el editor: creamos figuras 3D, las organizamos en jerarquías padre-hijo y construimos un parque de diversiones con una rueda de la fortuna animada.',
     etiquetas: ['Unity Hub', 'Transform', 'Jerarquías', 'Prefabs', 'Animator'],
     video: { src: 'assets/videos/practica1-parque.mp4', tipo: 'video/mp4' },
+    videosExtra: [{ src: 'assets/videos/practica1-carrusel.webm', tipo: 'video/webm' }],
     objetivo:
       'Comprender cómo se estructura lógicamente un proyecto en Unity antes de escribir una sola línea de código: ventanas principales, GameObjects, componentes y prefabs.',
     conceptos: [
@@ -140,7 +141,11 @@ public class ControlCañon : MonoBehaviour
       'Dos sesiones de física. Primero analizamos masa, gravedad y resistencia en una escena de caída; después construimos una pista con obstáculos y detectamos colisiones con C#.',
     etiquetas: ['Rigidbody', 'Gravedad', 'Colliders', 'OnCollisionEnter', 'Discrete vs Continuous'],
     video: { src: 'assets/videos/practica3-caida1.webm', tipo: 'video/webm' },
-    videosExtra: [{ src: 'assets/videos/practica3-caida2.webm', tipo: 'video/webm' }],
+    videosExtra: [
+      { src: 'assets/videos/practica3-caida2.webm', tipo: 'video/webm' },
+      { src: 'assets/videos/practica3-rampa1.mp4', tipo: 'video/mp4' },
+      { src: 'assets/videos/practica3-rampa2.mp4', tipo: 'video/mp4' },
+    ],
     objetivo:
       'Comprender cómo participa un objeto en la simulación física de Unity (sesión 1) y configurar superficies físicas para detectar contactos entre objetos (sesión 2).',
     conceptos: [
