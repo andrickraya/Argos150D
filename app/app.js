@@ -985,6 +985,39 @@
   // ---- Voz de Iñaki (la del propio celular, en español). Se enciende con el botón 🔇/🔊 ----
   // El celular sólo deja hablar después de un toque del usuario: por eso el botón dice una frase al encenderse.
   try { inaki.voz = localStorage.getItem("argos_inaki_voz") === "1"; } catch (_) { inaki.voz = false; }
+  // Elige la voz en español menos robótica que tenga el celular. getVoices() suele venir vacío al principio
+  // (Chrome Android), por eso se vuelve a leer en "voiceschanged". ?voz=Paulina fuerza una voz por nombre.
+  let vocesInaki = [];
+  const VOZ_PEDIDA = (new URLSearchParams(location.search).get("voz") || "").toLowerCase();
+  function leerVocesInaki() {
+    try { vocesInaki = window.speechSynthesis.getVoices().filter((v) => /^es/i.test(v.lang)); } catch (_) { vocesInaki = []; }
+    if (vocesInaki.length && document.body && document.body.classList.contains("dev")) {
+      console.log("[Iñaki voces]", vocesInaki.map((v) => `${v.name} (${v.lang})${v.localService ? "" : " [red]"}`).join(" | "));
+    }
+  }
+  function mejorVozInaki() {
+    if (!vocesInaki.length) leerVocesInaki();
+    if (!vocesInaki.length) return null;
+    if (VOZ_PEDIDA) {
+      const pedida = vocesInaki.find((v) => v.name.toLowerCase().includes(VOZ_PEDIDA));
+      if (pedida) return pedida;
+    }
+    const puntos = (v) => {
+      let p = 0;
+      if (/es[-_]MX/i.test(v.lang)) p += 100;
+      else if (/es[-_](US|419)/i.test(v.lang)) p += 60;
+      if (/premium|mejorada|enhanced|natural|neural|online/i.test(v.name)) p += 50;
+      if (/google/i.test(v.name)) p += 30;
+      if (/paulina|dalia|jorge|monica|mónica/i.test(v.name)) p += 10;
+      if (/compact|eloquence|grandma|grandpa|abuel|bad news|bells|bubbles|jester|organ|whisper|zarvox|trinoids|albert|cellos/i.test(v.name)) p -= 200;
+      return p;
+    };
+    return vocesInaki.slice().sort((a, b) => puntos(b) - puntos(a))[0];
+  }
+  if ("speechSynthesis" in window) {
+    leerVocesInaki();
+    try { window.speechSynthesis.addEventListener("voiceschanged", leerVocesInaki); } catch (_) {}
+  }
   function hablarInaki(texto, forzar) {
     if ((!inaki.voz && !forzar) || !("speechSynthesis" in window) || typeof SpeechSynthesisUtterance !== "function") return;
     try {
@@ -994,11 +1027,10 @@
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(limpio);
       u.lang = "es-MX";
-      const voces = window.speechSynthesis.getVoices().filter((v) => /^es/i.test(v.lang));
-      const voz = voces.find((v) => /es[-_]MX/i.test(v.lang)) || voces.find((v) => /es[-_](US|419)/i.test(v.lang)) || voces[0];
-      if (voz) u.voice = voz;
-      u.rate = 1.05;
-      u.pitch = 0.9;
+      const voz = mejorVozInaki();
+      if (voz) { u.voice = voz; u.lang = voz.lang; }
+      u.rate = 1.0;
+      u.pitch = 1.0;
       window.speechSynthesis.speak(u);
     } catch (_) {}
   }
