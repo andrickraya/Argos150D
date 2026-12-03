@@ -673,6 +673,8 @@
   let arrastrandoAR = false;
   let ultimoXAR = 0;
   arFloorCanvas.addEventListener("pointerdown", (e) => {
+    // En el celular las flechas nunca se mueven con el dedo (Andrick, 2026-12-03): solo con mouse en la PC.
+    if (e.pointerType !== "mouse") return;
     if (estado.brujulaReal || estado.hayGiroscopio) return;
     arrastrandoAR = true;
     ultimoXAR = e.clientX;
