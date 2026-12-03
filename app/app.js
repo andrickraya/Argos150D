@@ -945,14 +945,20 @@
     pedido: 0,
     ultimoEvento: null
   };
+  // Por defecto Iñaki usa el Worker publicado (Gemini). ?inaki=URL usa otro servidor; ?inaki=off lo apaga.
+  const SERVIDOR_INAKI_DEFECTO = "https://argos-inaki.andrickro.workers.dev";
   (function configurarServidorInaki() {
     const p = parametrosURL.get("inaki");
+    if (p === "off") {
+      try { localStorage.removeItem("argos_inaki_url"); } catch (_) {}
+      inaki.servidor = null;
+      return;
+    }
     try {
-      if (p === "off") localStorage.removeItem("argos_inaki_url");
-      else if (p && /^https?:\/\//.test(p)) localStorage.setItem("argos_inaki_url", p);
-      inaki.servidor = localStorage.getItem("argos_inaki_url");
+      if (p && /^https?:\/\//.test(p)) localStorage.setItem("argos_inaki_url", p);
+      inaki.servidor = localStorage.getItem("argos_inaki_url") || SERVIDOR_INAKI_DEFECTO;
     } catch (_) {
-      inaki.servidor = p && /^https?:\/\//.test(p) ? p : null;
+      inaki.servidor = p && /^https?:\/\//.test(p) ? p : SERVIDOR_INAKI_DEFECTO;
     }
   })();
 
