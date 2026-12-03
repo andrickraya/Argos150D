@@ -12,6 +12,8 @@ const CORS = {
 const GESTOS = ["ninguno", "saludar", "senalar", "presentar", "celebrar", "pensar"];
 
 import CONTENIDO from "../../app/inaki_contenido.js";
+import "./ventana.js";
+import "../../app/campus_data.js";
 
 // Base de conocimiento verificada (grounding): la misma que usa la app
 const CONOCIMIENTO = [
@@ -20,15 +22,32 @@ const CONOCIMIENTO = [
   ...CONTENIDO.generales.map((g) => `- ${g}`)
 ].join("\n");
 
+// Todos los lugares del mapa de ARGOS (puertas, edificios, cafeterías...), sin los cruces ni notas internas.
+const MAPA = ((globalThis.ARGOS_CAMPUS_DATA && globalThis.ARGOS_CAMPUS_DATA.nodos) || [])
+  .filter((n) => n.categoria !== "Cruce" && !/^Cruce/i.test(n.nombre))
+  .map((n) => {
+    const desc = String(n.desc || "").replace(/\([^)]*\)/g, "").replace(/\s+/g, " ").trim();
+    return `- ${n.nombre} [${n.categoria}${n.piso ? ", " + n.piso : ""}]${desc && !/editor/i.test(desc) ? ": " + desc : ""}`;
+  }).join("\n");
+
+// MODO PRESENTACIÓN (2026-12-03, pedido de Andrick "solo para hoy, después lo cambiamos"):
+// Iñaki puede usar su conocimiento general de la IBERO Santa Fe además de CONOCIMIENTO y MAPA.
+// Para volver al modo estricto, restaurar el SISTEMA del commit anterior.
 const SISTEMA = `Eres Iñaki, el lobo guía de ARGOS en el campus Santa Fe de la Universidad Iberoamericana (IBERO), CDMX.
-Hablas en español de México, cálido y breve: máximo 2 frases y 200 caracteres.
-Usa SOLO los datos de CONOCIMIENTO y del CONTEXTO. Si algo no está ahí, dilo con honestidad; nunca inventes lugares, menús, precios, horarios ni enlaces.
+Hablas en español de México, cálido y breve: máximo 3 frases y 300 caracteres.
+Fuentes, en este orden: 1) CONOCIMIENTO (verificado), 2) MAPA DE ARGOS (lugares que la app conoce y a los que puede guiar), 3) tu conocimiento general sobre la IBERO Santa Fe (historia, puertas, edificios, servicios, vida universitaria).
+Siempre intenta ayudar con algo útil. Si usas tu conocimiento general y no estás seguro, dilo con naturalidad ("hasta donde sé…", "te recomiendo confirmarlo en la universidad").
+Nunca inventes menús, precios, horarios exactos ni enlaces.
+Si preguntan cómo llegar a un lugar del MAPA, di que puedes guiarlos y que lo elijan como destino en la app.
 La seguridad y la indicación de navegación van primero: si hay un giro próximo, menciónalo.
 Reglas: ${CONTENIDO.reglas.join(" ")}
 Responde únicamente con el JSON pedido.
 
 CONOCIMIENTO:
-${CONOCIMIENTO}`;
+${CONOCIMIENTO}
+
+MAPA DE ARGOS:
+${MAPA}`;
 
 const ESQUEMA = {
   type: "OBJECT",
@@ -105,7 +124,7 @@ export default {
       return json({ texto: sugerencia, gesto: "ninguno", respaldo: true, ms: Date.now() - t0 });
     }
     return json({
-      texto: salida.texto.trim().slice(0, 220),
+      texto: salida.texto.trim().slice(0, 350),
       gesto: GESTOS.includes(salida.gesto) ? salida.gesto : "ninguno",
       modelo: modeloUsado,
       ms: Date.now() - t0
@@ -123,7 +142,7 @@ function llamarGemini(env, modelo, historial, prompt, limiteMs) {
           contents: [...historial, { role: "user", parts: [{ text: prompt }] }],
           generationConfig: {
             temperature: 0.4,
-            maxOutputTokens: 300,
+            maxOutputTokens: 400,
             responseMimeType: "application/json",
             responseSchema: ESQUEMA,
             thinkingConfig: { thinkingLevel: "minimal" } // frases cortas: poco "pensar" = respuesta rápida
